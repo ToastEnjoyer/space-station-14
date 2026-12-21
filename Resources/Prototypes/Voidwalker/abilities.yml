@@ -1,0 +1,128 @@
+# Voidwalker phase 3: abilities, void windows, nebula vomit, damage modifiers.
+# Transmit has no icon of its own yet: it borrows the Unsettle one.
+
+# 33% burn armor
+- type: damageModifierSet
+  id: Voidwalker
+  coefficients:
+    Heat: 0.67
+
+- type: entity
+  parent: BaseAction
+  id: ActionVoidwalkerUnsettle
+  name: Unsettle
+  description: Stare directly into someone who doesn't see you. Remain in their view for a few seconds to stun, slow and slur them, and reveal yourself.
+  components:
+  - type: Action
+    useDelay: 12
+    itemIconStyle: BigAction
+    priority: 1
+  - type: Sprite
+    sprite: Actions/voidwalker.rsi
+    layers:
+    - state: unsettle
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 9
+    checkCanAccess: false
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:VoidwalkerUnsettleActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionVoidwalkerDash
+  name: Cosmic Dash
+  description: Dash across the void. Only space is a valid target.
+  components:
+  - type: Action
+    useDelay: 8
+    itemIconStyle: BigAction
+    priority: 2
+  - type: Sprite
+    sprite: Actions/voidwalker.rsi
+    layers:
+    - state: dash
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 40
+    checkCanAccess: false
+  - type: WorldTargetAction
+    event: !type:VoidwalkerDashActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionVoidwalkerTransmit
+  name: Cosmic Transmit
+  description: Whisper into someone's mind. You have no use for speech, but you may taunt your soon-to-be victims.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    priority: 3
+    checkCanInteract: false
+  - type: Sprite
+    sprite: Actions/voidwalker.rsi
+    layers:
+    - state: unsettle
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 0
+    checkCanAccess: false
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - MobState
+    event: !type:VoidwalkerTransmitActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionVoidwalkerConvertWall
+  name: Convert Wall
+  description: Turn a soft wall, and the walls next to it, into void windows you can walk through. Costs a charge; kidnapping gives charges.
+  components:
+  - type: Action
+    useDelay: 60
+    itemIconStyle: BigAction
+    priority: 4
+  - type: Sprite
+    sprite: Actions/voidwalker.rsi
+    layers:
+    - state: convert_wall
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    range: 2
+  - type: EntityTargetAction
+    canTargetSelf: false
+    whitelist:
+      components:
+      - Wall
+    event: !type:VoidwalkerConvertWallActionEvent
+
+- type: entity
+  parent: Window
+  id: WindowVoid
+  name: void-smeared window
+  description: This window darkens the view of the other side, to the point that nothing but the glow of the stars can be made out. Nothing reflects in the pane.
+  components:
+  - type: Sprite
+    color: "#642a949d"
+
+- type: entity
+  id: NebulaVomit
+  name: nebula vomit
+  description: Glittering, swirling vomit that looks like a tiny galaxy. Something could slip through it.
+  components:
+  - type: Sprite
+    sprite: Objects/Voidwalker/voidwalker_items.rsi
+    drawdepth: FloorObjects
+    layers:
+    - state: nebula_vomit
+  - type: PointLight
+    color: "#b12bff"
+    radius: 2
+    energy: 1
+  - type: NebulaVomit

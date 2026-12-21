@@ -142,6 +142,13 @@
           - !type:MaxRuleOccurenceCondition
           - !type:RoundDurationCondition
             min: 1800 # 30 minutes
+        - id: VoidwalkerSpawn
+          weight: 15
+          conditions:
+          - !type:HasBudgetCondition
+          - !type:MaxRuleOccurenceCondition
+          - !type:RoundDurationCondition
+            min: 1800 # 30 minutes
         - id: NinjaSpawn
           weight: 20
           conditions:

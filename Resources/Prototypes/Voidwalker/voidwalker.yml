@@ -1,0 +1,219 @@
+# Voidwalker: ported from /tg/station. Phase 1 (physiology, camo, glass phasing, antag wiring).
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleVoidwalker
+  name: Voidwalker Role
+  components:
+  - type: MindRole
+    antagPrototype: Voidwalker
+    roleType: SoloAntagonist
+    subtype: role-subtype-voidwalker
+    exclusiveAntag: true
+  - type: VoidwalkerRole
+
+- type: antag
+  id: Voidwalker
+  name: roles-antag-voidwalker-name
+  antagonist: true
+  objective: roles-antag-voidwalker-objective
+  tags:
+  - OffStation
+  - Midround
+
+- type: antagSpecifier
+  parent: RestrictedAntag
+  id: Voidwalker
+  spawnerPrototype: SpawnPointGhostVoidwalker
+  pickPlayer: false
+  mindRoles:
+  - MindRoleVoidwalker
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: BaseAntagSpawner
+  id: SpawnPointGhostVoidwalker
+  components:
+  - type: GhostRole
+    name: ghost-role-information-voidwalker-name
+    description: ghost-role-information-voidwalker-description
+    rules: ghost-role-information-voidwalker-rules
+    mindRoles:
+    - MindRoleVoidwalker
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Mobs/Voidwalker/voidwalker.rsi
+      state: voidwalker
+
+- type: entity
+  parent: [ SimpleSpaceMobBase, MobNightVision ]
+  id: MobVoidwalker
+  name: voidwalker
+  description: A wispy thing from the void between the stars. It watches the windows.
+  components:
+  - type: GhostRole
+    allowMovement: true
+    allowSpeech: true
+    makeSentient: true
+    name: ghost-role-information-voidwalker-name
+    description: ghost-role-information-voidwalker-description
+    rules: ghost-role-information-voidwalker-rules
+    mindRoles:
+    - MindRoleVoidwalker
+    raffle:
+      settings: default
+  - type: GhostTakeoverAvailable
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: Voidwalker
+    gravitySpeedModifier: 0.6
+    spaceHealing:
+      types:
+        Blunt: -4
+        Slash: -4
+        Piercing: -4
+        Heat: -4
+    planetDamage:
+      types:
+        Blunt: 15
+    passWhitelist:
+      tags:
+      - Window
+      components:
+      - CanBuildWindowOnTop # grilles
+    convertibleWalls:
+    - WallSolid
+    - WallSolidRust
+    - WallBrick
+    - WallWood
+    - WallMeat
+  - type: Stealth
+    enabled: false
+    enabledOnDeath: false
+    data:
+      visibility: -0.8
+  - type: Speech
+    speechVerb: Ghost
+  - type: CombatMode
+  - type: MobMover
+  - type: InputMover
+  # A humanoid body: two hands, picking things up, pulling.
+  # A bare Hands component has no hands at all, they have to be listed as startingHands.
+  - type: Hands
+    startingHands:
+      hand_right:
+        location: Right
+      hand_left:
+        location: Left
+  - type: ComplexInteraction
+  - type: Puller
+  # Walks on the floor like anyone else, but can push through weightlessness freely.
+  - type: MovementAlwaysTouching
+  - type: CanMoveInAir
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 5
+    baseWeightlessModifier: 1.5
+  - type: Sprite
+    sprite: Mobs/Voidwalker/voidwalker.rsi
+    drawdepth: Mobs
+    noRot: true
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: voidwalker
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: voidwalker
+      Critical:
+        Base: voidwalker
+      Dead:
+        Base: voidwalker
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 80
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      150: Dead
+  - type: MeleeWeapon # "Void Eater"
+    altDisarm: false
+    angle: 0
+    damage:
+      types:
+        Asphyxiation: 20 # left click: a big chunk of oxygen damage
+        Blunt: 5 # plus a little brute
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - DoorBumpOpener
+  - type: GuideHelp
+    guides:
+    - MinorAntagonists
+  # Phase 3: active abilities, and 33% burn armor
+  - type: ActionGrant
+    actions:
+    - ActionVoidwalkerUnsettle
+    - ActionVoidwalkerDash
+    - ActionVoidwalkerTransmit
+    - ActionVoidwalkerConvertWall
+  - type: Damageable
+    damageModifierSet: Voidwalker
+
+- type: entity
+  parent: BaseAntagGhostRoleRule
+  id: VoidwalkerSpawn
+  components:
+  - type: StationEvent
+    weight: 5
+    earliestStart: 30
+    reoccurrenceDelay: 30
+    minimumPlayers: 20
+    duration: null
+    occursDuringRoundEnd: false
+  - type: SpaceSpawnRule
+    spawnDistance: 0
+  - type: AntagSpawner
+    prototype: MobVoidwalker
+  - type: AntagSelection
+    agentName: voidwalker-round-end-agent-name
+    antags:
+    - !type:FixedAntagCount
+      proto: Voidwalker
+  - type: DynamicRuleCost
+    cost: 60
+
+# Phase 2: what a voidwalker leaves behind when it shatters.
+- type: entity
+  parent: BaseItem
+  id: CosmicSkull
+  name: cosmic skull
+  description: You can see and feel the surrounding space pulsing through it...
+  components:
+  - type: Sprite
+    sprite: Objects/Voidwalker/voidwalker_items.rsi
+    state: cosmic_skull_charged
+  - type: PointLight
+    color: "#cc00cc"
+    radius: 3
+    energy: 1
+  - type: CosmicSkull
+    passWhitelist:
+      tags:
+      - Window
+      components:
+      - CanBuildWindowOnTop # grilles

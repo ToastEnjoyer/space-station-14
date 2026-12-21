@@ -128,7 +128,7 @@ public sealed partial class ElectrocutionSystem : SharedElectrocutionSystem
         }
     }
 
-    private bool IsPowered(EntityUid uid, ElectrifiedComponent electrified, TransformComponent transform)
+    internal bool IsPowered(EntityUid uid, ElectrifiedComponent electrified, TransformComponent transform)
     {
         if (!electrified.Enabled)
             return false;
